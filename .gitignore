@@ -1,0 +1,40 @@
+
+
+
+
+backend/uploads/
+backend/judge0/judge0.conf
+.DS_Store
+
+
+# Dependencies
+node_modules/
+backend/node_modules/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+backend/.env
+backend/.env.*
+!backend/.env.example
+
+# Build outputs
+dist/
+backend/dist/
+
+# Generated Prisma client
+backend/generated/
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
