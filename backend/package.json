@@ -6,7 +6,8 @@
   "type": "module",
   "scripts": {
     "dev": "prisma generate && tsx watch src/server.js",
-    "start": "prisma generate && tsx src/server.js",
+    
+    "start": "prisma generate && node src/server.js"
     "repair:schema": "node scripts/repair-team-invitation-schema.js",
     "repair:team-invitations": "node scripts/repair-team-invitation-schema.js",
     "repair:profile": "node scripts/repair-team-invitation-schema.js"
