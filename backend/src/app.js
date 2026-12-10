@@ -1,9 +1,11 @@
+
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 import { prisma } from "./lib/prisma.js";
 import { isAllowedFrontendOrigin } from "./lib/origin.js";
 import cookieParser from "cookie-parser";
+
 import authRoutes from "./routes/authRoutes.js";
 import githubRoutes from "./routes/githubRoutes.js";
 import challengeRoutes from "./routes/challengeRoutes.js";
@@ -19,18 +21,31 @@ import projectMentorRoutes from "./routes/projectMentorRoutes.js";
 const app = express();
 
 // Security middleware
-app.use(helmet({
-  crossOriginOpenerPolicy: { policy: "same-origin-allow-popups" },
-  contentSecurityPolicy: {
-    directives: {
-      "script-src": ["'self'", "https://accounts.google.com"],
-      "frame-src": ["'self'", "https://accounts.google.com"],
-      "connect-src": ["'self'", "https://accounts.google.com"],
+app.use(
+  helmet({
+    crossOriginOpenerPolicy: {
+      policy: "same-origin-allow-popups",
     },
-  },
-}));
+    contentSecurityPolicy: {
+      directives: {
+        "script-src": [
+          "'self'",
+          "https://accounts.google.com",
+        ],
+        "frame-src": [
+          "'self'",
+          "https://accounts.google.com",
+        ],
+        "connect-src": [
+          "'self'",
+          "https://accounts.google.com",
+        ],
+      },
+    },
+  })
+);
 
-// Allow requests from your React frontend
+// CORS configuration
 app.use(
   cors({
     origin(origin, callback) {
@@ -38,16 +53,18 @@ app.use(
         callback(null, true);
         return;
       }
+
       callback(null, false);
     },
     credentials: true,
   })
 );
 
-// Parse JSON request bodies
+// Request parsing middleware
 app.use(express.json({ limit: "1mb" }));
 app.use(cookieParser());
 
+// API routes
 app.use("/api/auth", authRoutes);
 app.use("/api/profile", profileRoutes);
 app.use("/api/planner", plannerRoutes);
@@ -60,22 +77,21 @@ app.use("/api/github", githubRoutes);
 app.use("/api/challenges", challengeRoutes);
 app.use("/api/teamforge", teamForgeRoutes);
 
-// Basic API route
+// Root API route
 app.get("/", (req, res) => {
-  res.json({
+  res.status(200).json({
     message: "SkillMesh API is running",
   });
 });
 
-// Check backend and database connection
+// Backend and database health check
 app.get("/api/health", async (req, res) => {
   try {
-    const userCount = await prisma.user.count();
+    await prisma.user.count();
 
     res.status(200).json({
       status: "ok",
       database: "connected",
-      userCount,
     });
   } catch (error) {
     console.error("Health check failed:", error.message);
