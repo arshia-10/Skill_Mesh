@@ -13,9 +13,13 @@ async function startServer() {
     await prisma.$connect();
     console.log("PostgreSQL connected successfully.");
 
-    server.listen(PORT, () => {
-      console.log(`Backend running at http://localhost:${PORT}`);
-    });
+    
+
+
+server.listen(PORT, "0.0.0.0", () => {
+  console.log(`Backend running on port ${PORT}`);
+});
+    
   } catch (error) {
     console.error("Failed to start backend:", error);
     process.exit(1);
