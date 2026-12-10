@@ -9,13 +9,22 @@ import { prisma } from "../lib/prisma.js";
 const router = Router();
 const googleClient = new OAuth2Client();
 
-// Cookie configuration for cross-origin production deployment
+// Cookie configuration
 const cookieOptions = {
   httpOnly: true,
   secure: process.env.NODE_ENV === "production",
-  sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+  sameSite:
+    process.env.NODE_ENV === "production" ? "none" : "lax",
   path: "/",
   maxAge: 7 * 24 * 60 * 60 * 1000,
+};
+
+const clearCookieOptions = {
+  httpOnly: true,
+  secure: process.env.NODE_ENV === "production",
+  sameSite:
+    process.env.NODE_ENV === "production" ? "none" : "lax",
+  path: "/",
 };
 
 function createToken(userId) {
@@ -56,7 +65,7 @@ async function recordStudentLogin(userId, tx = prisma) {
   });
 }
 
-// Register
+// REGISTER
 router.post("/register", async (req, res) => {
   try {
     const { name, email, password, role = "student" } = req.body;
@@ -135,7 +144,7 @@ router.post("/register", async (req, res) => {
   }
 });
 
-// Login
+// LOGIN
 router.post("/login", async (req, res) => {
   try {
     const { email, password } = req.body;
@@ -150,7 +159,9 @@ router.post("/login", async (req, res) => {
     }
 
     const user = await prisma.user.findUnique({
-      where: { email: email.trim().toLowerCase() },
+      where: {
+        email: email.trim().toLowerCase(),
+      },
     });
 
     if (
@@ -183,11 +194,14 @@ router.post("/login", async (req, res) => {
   }
 });
 
-// Google Login
+// GOOGLE LOGIN
 router.post("/google", async (req, res) => {
   const credential = req.body?.credential;
 
-  if (typeof credential !== "string" || !credential.trim()) {
+  if (
+    typeof credential !== "string" ||
+    !credential.trim()
+  ) {
     return res.status(400).json({
       message: "A Google credential is required.",
     });
@@ -237,7 +251,8 @@ router.post("/google", async (req, res) => {
     });
 
     if (!user) {
-      const name = payload.name?.trim() || email.split("@")[0];
+      const name =
+        payload.name?.trim() || email.split("@")[0];
 
       const passwordHash = await bcrypt.hash(
         randomBytes(32).toString("hex"),
@@ -296,7 +311,7 @@ router.post("/google", async (req, res) => {
   }
 });
 
-// Get currently authenticated user
+// CURRENT USER
 router.get("/me", async (req, res) => {
   try {
     const token = req.cookies?.token;
@@ -325,22 +340,18 @@ router.get("/me", async (req, res) => {
     return res.json({
       user: publicUser(user),
     });
-  } catch {
+  } catch (error) {
+    console.error("Session verification failed:", error.message);
+
     return res.status(401).json({
       message: "Invalid or expired session.",
     });
   }
 });
 
-// Logout
+// LOGOUT
 router.post("/logout", (req, res) => {
-  res.clearCookie("token", {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite:
-      process.env.NODE_ENV === "production" ? "none" : "lax",
-    path: "/",
-  });
+  res.clearCookie("token", clearCookieOptions);
 
   return res.json({
     message: "Logged out successfully.",
